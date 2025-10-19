@@ -1,0 +1,215 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+
+#define MAX 20
+
+// =============================
+// DefiniÃ§Ã£o da struct Componente
+// =============================
+typedef struct {
+    char nome[30];
+    char tipo[20];
+    int prioridade; // 1 = menor, 10 = maior
+} Componente;
+
+// =============================
+// FunÃ§Ã£o para exibir os componentes
+// =============================
+void mostrarComponentes(Componente c[], int n) {
+    printf("\n--- Lista de Componentes ---\n");
+    for (int i = 0; i < n; i++) {
+        printf("Nome: %-20s | Tipo: %-15s | Prioridade: %d\n",
+               c[i].nome, c[i].tipo, c[i].prioridade);
+    }
+    printf("----------------------------\n");
+}
+
+// =============================
+// Bubble Sort (ordenar por nome)
+// =============================
+int bubbleSortNome(Componente c[], int n) {
+    int comparacoes = 0;
+    for (int i = 0; i < n - 1; i++) {
+        for (int j = 0; j < n - i - 1; j++) {
+            comparacoes++;
+            if (strcmp(c[j].nome, c[j+1].nome) > 0) {
+                Componente temp = c[j];
+                c[j] = c[j+1];
+                c[j+1] = temp;
+            }
+        }
+    }
+    return comparacoes;
+}
+
+// =============================
+// Insertion Sort (ordenar por tipo)
+// =============================
+int insertionSortTipo(Componente c[], int n) {
+    int comparacoes = 0;
+    for (int i = 1; i < n; i++) {
+        Componente chave = c[i];
+        int j = i - 1;
+        while (j >= 0 && strcmp(c[j].tipo, chave.tipo) > 0) {
+            comparacoes++;
+            c[j+1] = c[j];
+            j--;
+        }
+        c[j+1] = chave;
+        comparacoes++;
+    }
+    return comparacoes;
+}
+
+// =============================
+// Selection Sort (ordenar por prioridade)
+// =============================
+int selectionSortPrioridade(Componente c[], int n) {
+    int comparacoes = 0;
+    for (int i = 0; i < n - 1; i++) {
+        int min = i;
+        for (int j = i+1; j < n; j++) {
+            comparacoes++;
+            if (c[j].prioridade < c[min].prioridade) {
+                min = j;
+            }
+        }
+        if (min != i) {
+            Componente temp = c[i];
+            c[i] = c[min];
+            c[min] = temp;
+        }
+    }
+    return comparacoes;
+}
+
+// =============================
+// Busca BinÃ¡ria (apenas apÃ³s ordenaÃ§Ã£o por nome)
+// =============================
+int buscaBinariaPorNome(Componente c[], int n, char chave[], int *comparacoes) {
+    int inicio = 0, fim = n - 1;
+    *comparacoes = 0;
+
+    while (inicio <= fim) {
+        int meio = (inicio + fim) / 2;
+        (*comparacoes)++;
+
+        int cmp = strcmp(chave, c[meio].nome);
+        if (cmp == 0) {
+            return meio; // encontrado
+        } else if (cmp < 0) {
+            fim = meio - 1;
+        } else {
+            inicio = meio + 1;
+        }
+    }
+    return -1; // nÃ£o encontrado
+}
+
+// =============================
+// FunÃ§Ã£o principal
+// =============================
+int main() {
+    Componente componentes[MAX];
+    int n = 0, opcao;
+    char chave[30];
+
+    do {
+        printf("\n===== Torre de Resgate =====\n");
+        printf("1 - Cadastrar Componente\n");
+        printf("2 - Mostrar Componentes\n");
+        printf("3 - Ordenar por Nome (Bubble Sort)\n");
+        printf("4 - Ordenar por Tipo (Insertion Sort)\n");
+        printf("5 - Ordenar por Prioridade (Selection Sort)\n");
+        printf("6 - Buscar Componente (BinÃ¡ria - por Nome)\n");
+        printf("0 - Sair\n");
+        printf("Escolha: ");
+        scanf("%d", &opcao);
+        getchar(); // limpar buffer
+
+        switch (opcao) {
+        case 1:
+            if (n < MAX) {
+                printf("Nome: ");
+                fgets(componentes[n].nome, 30, stdin);
+                componentes[n].nome[strcspn(componentes[n].nome, "\n")] = 0;
+
+                printf("Tipo: ");
+                fgets(componentes[n].tipo, 20, stdin);
+                componentes[n].tipo[strcspn(componentes[n].tipo, "\n")] = 0;
+
+                printf("Prioridade (1 a 10): ");
+                scanf("%d", &componentes[n].prioridade);
+                getchar();
+
+                n++;
+            } else {
+                printf("Mochila cheia! (Max = %d)\n", MAX);
+            }
+            break;
+
+        case 2:
+            mostrarComponentes(componentes, n);
+            break;
+
+        case 3: {
+            clock_t inicio = clock();
+            int comparacoes = bubbleSortNome(componentes, n);
+            clock_t fim = clock();
+            mostrarComponentes(componentes, n);
+            printf("Bubble Sort (Nome) - ComparaÃ§Ãµes: %d | Tempo: %.6f segundos\n",
+                   comparacoes, ((double)(fim - inicio)) / CLOCKS_PER_SEC);
+            break;
+        }
+
+        case 4: {
+            clock_t inicio = clock();
+            int comparacoes = insertionSortTipo(componentes, n);
+            clock_t fim = clock();
+            mostrarComponentes(componentes, n);
+            printf("Insertion Sort (Tipo) - ComparaÃ§Ãµes: %d | Tempo: %.6f segundos\n",
+                   comparacoes, ((double)(fim - inicio)) / CLOCKS_PER_SEC);
+            break;
+        }
+
+        case 5: {
+            clock_t inicio = clock();
+            int comparacoes = selectionSortPrioridade(componentes, n);
+            clock_t fim = clock();
+            mostrarComponentes(componentes, n);
+            printf("Selection Sort (Prioridade) - ComparaÃ§Ãµes: %d | Tempo: %.6f segundos\n",
+                   comparacoes, ((double)(fim - inicio)) / CLOCKS_PER_SEC);
+            break;
+        }
+
+        case 6: {
+            printf("Digite o nome do componente para buscar: ");
+            fgets(chave, 30, stdin);
+            chave[strcspn(chave, "\n")] = 0;
+
+            int comparacoes;
+            int pos = buscaBinariaPorNome(componentes, n, chave, &comparacoes);
+            if (pos != -1) {
+                printf("Componente encontrado!\n");
+                printf("Nome: %s | Tipo: %s | Prioridade: %d\n",
+                       componentes[pos].nome, componentes[pos].tipo, componentes[pos].prioridade);
+            } else {
+                printf("Componente NAO encontrado!\n");
+            }
+            printf("Busca BinÃ¡ria - ComparaÃ§Ãµes: %d\n", comparacoes);
+            break;
+        }
+
+        case 0:
+            printf("Saindo do jogo...\n");
+            break;
+
+        default:
+            printf("OpÃ§Ã£o invÃ¡lida!\n");
+        }
+    } while (opcao != 0);
+
+    return 0;
+}
